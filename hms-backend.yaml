@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hms-backend-deployment
+  labels:
+    app: hms-backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: hms-backend
+  template:
+    metadata:
+      labels:
+        app: hms-backend
+    spec:
+      containers:
+        - name: hms-backend
+          image: your-dockerhub-shreyashinde538/hms-backend:latest   # change this
+          ports:
+            - containerPort: 8080
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: "prod"
+            - name: DB_URL
+              value: "jdbc:mysql://mysql-service:3306/hmsdb"
+            - name: DB_USER
+              value: "root"
+            - name: DB_PASSWORD
+              value: "root"
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hms-backend-service
+spec:
+  type: ClusterIP
+  selector:
+    app: hms-backend
+  ports:
+    - port: 8080        # Service port
+      targetPort: 8080  # Container port
+      protocol: TCP
